@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ഗണിതം - STD 6 പാഠം 9: വരകളും കോണുകളും</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Manjari', sans-serif; background-color: #f0fdf4; color: #0f172a; }
+        .app-container { max-width: 800px; margin: 0 auto; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); position: relative; overflow-x: hidden; }
+        .screen { display: none; padding: 20px; animation: fadeIn 0.3s ease-in-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-main { padding: 12px 20px; border-radius: 12px; font-weight: bold; font-size: 1.02rem; transition: all 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.2); text-align: left; }
+        .btn-main:active { transform: translateY(4px); box-shadow: none; }
+        .btn-action { background-color: #10b981; color: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 0 #059669; transition: all 0.2s; cursor: pointer; }
+        .btn-action:active { transform: translateY(4px); box-shadow: none; }
+        .header { background-color: #047857; color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .header h1 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 1.2rem; cursor: pointer; padding: 4px 12px; border-radius: 8px; }
+        .category-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 20px; }
+        .category-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 16px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .content-card { background-color: #ffffff; border: 2px solid #a7f3d0; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .shape-btn, .match-item, .quiz-opt { padding: 12px; background-color: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; }
+        .shape-btn:hover, .quiz-opt:hover { background-color: #e2e8f0; }
+        .match-item.selected { background-color: #bae6fd; border-color: #0284c7; }
+        .match-item.matched { background-color: #bbf7d0; border-color: #16a34a; color: #16a34a; cursor: default; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: #1e293b; color: white; padding: 12px 24px; border-radius: 8px; z-index: 1000; display: none; opacity: 0; transition: opacity 0.3s; font-weight: bold; max-width: 90%; text-align:center; }
+        .toast.show { display: block; opacity: 1; }
+        input.game-input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1.1rem; text-align: center; font-weight: bold; margin-bottom: 10px; }
+        input.game-input:focus { outline: none; border-color: #10b981; }
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .memory-card { aspect-ratio: 1; background-color: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: transparent; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 0 #2563eb; padding:2px; text-align:center; }
+        .memory-card.revealed, .memory-card.matched { background-color: #ffffff; color: #1f2937; border: 2px solid #3b82f6; transform: rotateY(180deg); box-shadow: none; }
+        .memory-card.matched { background-color: #d1fae5; border-color: #059669; }
+        .memory-card .content { transform: rotateY(180deg); }
+        .step-item { padding: 12px; background-color: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-weight: bold; }
+        .step-item.correct { background-color: #bbf7d0; border-color: #16a34a; }
+        .sort-item { padding: 10px; background-color: #f8fafc; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        .game-tile { padding: 14px 10px; border-radius: 12px; font-weight: bold; font-size: 0.92rem; color: white; text-align:center; box-shadow: 0 4px 0 rgba(0,0,0,0.2); cursor:pointer; transition: all .15s; }
+        .game-tile:active { transform: translateY(4px); box-shadow:none; }
+        table.data-tbl { width:100%; border-collapse: collapse; text-align:center; }
+        table.data-tbl th, table.data-tbl td { border: 2px solid #94a3b8; padding: 6px; font-size:0.9rem; }
+        table.data-tbl th { background:#d1fae5; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- Home Screen -->
+    <div id="homeScreen" class="screen active">
+        <div class="text-center mb-6 pt-2">
+            <h1 class="text-3xl font-bold text-emerald-800 mb-1">ഗണിതം - STD 6 (ഭാഗം 2)</h1>
+            <p class="text-emerald-600 font-bold mb-3">പാഠം 9: വരകളും കോണുകളും</p>
+        </div>
+
+        <!-- 1. Angle Relationships -->
+        <div class="category-card border-blue-200">
+            <h3 class="category-title text-blue-800">📐 1. കോൺ ബന്ധങ്ങൾ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-blue-500" onclick="showScreen('learnScreen')"><span class="text-2xl">📖</span> പഠനക്കുറിപ്പ്</button>
+                <button class="btn-main bg-cyan-500" onclick="initLinearPair(); showScreen('linearPairScreen')"><span class="text-2xl">📏</span> രേഖീയ ജോടി</button>
+                <button class="btn-main bg-sky-500" onclick="initVertAngle(); showScreen('vertAngleScreen')"><span class="text-2xl">✖️</span> എതിർകോണുകൾ</button>
+            </div>
+        </div>
+
+        <!-- 2. Parallel Lines -->
+        <div class="category-card border-orange-200">
+            <h3 class="category-title text-orange-800">📏 2. സമാന്തരവരകൾ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-orange-500" onclick="initParallelCheck(); showScreen('parallelCheckScreen')"><span class="text-2xl">🔀</span> സമാന്തരമോ അല്ലയോ</button>
+                <button class="btn-main bg-amber-500" onclick="initParallelogram(); showScreen('parallelogramScreen')"><span class="text-2xl">◻️</span> സാമാന്തരികം</button>
+            </div>
+        </div>
+
+        <!-- 3. Games Zone -->
+        <div class="category-card border-pink-200">
+            <h3 class="category-title text-pink-800">🎮 3. ഗെയിം സോൺ</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div class="game-tile bg-red-500" onclick="startGame('tf')">✅ ശരിയോ തെറ്റോ ബ്ലിറ്റ്സ്</div>
+                <div class="game-tile bg-blue-500" onclick="startGame('mcq')">⚡ സ്പീഡ് MCQ റൗണ്ട്</div>
+                <div class="game-tile bg-green-500" onclick="startGame('num')">🔢 നമ്പർ റഷ്</div>
+                <div class="game-tile bg-purple-500" onclick="startGame('fib')">✏️ ശൂന്യത പൂരിപ്പിക്കൽ</div>
+                <div class="game-tile bg-orange-500" onclick="startGame('rapid')">🔥 റാപ്പിഡ് ഫയർ റൗണ്ട്</div>
+                <div class="game-tile bg-teal-500" onclick="startGame('est')">📐 കോൺ അനുമാന മത്സരം</div>
+                <div class="game-tile bg-rose-600" onclick="startGame('boss')">👑 അന്തിമ വെല്ലുവിളി</div>
+                <div class="game-tile bg-indigo-500" onclick="initMemory(); showScreen('memoryGameScreen')">🃏 മെമ്മറി മാച്ച്</div>
+                <div class="game-tile bg-cyan-600" onclick="initSeq(); showScreen('seqGameScreen')">🔀 ക്രമം ശരിയാക്കൽ</div>
+                <div class="game-tile bg-amber-600" onclick="initSort(); showScreen('sortGameScreen')">🧺 തരംതിരിക്കൽ</div>
+            </div>
+        </div>
+
+        <!-- 4. Assessment -->
+        <div class="category-card border-emerald-200">
+            <h3 class="category-title text-emerald-800">📝 4. വിലയിരുത്തൽ കോർണർ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="btn-main bg-teal-500" onclick="initQuiz(); showScreen('quizScreen')"><span class="text-2xl">❓</span> മെഗാ ക്വിസ്</button>
+                <button class="btn-main bg-lime-500" onclick="showScreen('matchScreen')"><span class="text-2xl">🔗</span> ജോടി ചേർക്കൽ</button>
+                <button class="btn-main bg-green-500" onclick="showScreen('modelQPScreen')"><span class="text-2xl">📋</span> മോഡൽ ചോദ്യപേപ്പർ</button>
+                <button class="btn-main bg-emerald-600" onclick="showScreen('unitTestScreen')"><span class="text-2xl">📄</span> യൂണിറ്റ് ടെസ്റ്റ്</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Learn Screen -->
+    <div id="learnScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅ ഹോം</button><h1>പഠനക്കുറിപ്പ്</h1></div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-blue-700 mb-2">📏 രേഖീയ ജോടി</h3>
+            <ul class="list-disc pl-5 text-sm mb-3 space-y-1">
+                <li>ഒരു വരയിലെ ഒരു ബിന്ദുവിലൂടെ മറ്റൊരു വര വരച്ചാൽ, ഇരുവശത്തും രണ്ട് കോണുകൾ ഉണ്ടാകും.</li>
+                <li>രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന രണ്ട് കോണുകളുടെ തുക <b>180°</b> ആണ്.</li>
+            </ul>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm font-semibold text-blue-900">💡 ഒരു കോൺ 50° ആണെങ്കിൽ, മറ്റേ കോൺ 180° − 50° = 130° ആണ്.</div>
+        </div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-orange-700 mb-2">✖️ എതിർകോണുകൾ</h3>
+            <ul class="list-disc pl-5 text-sm mb-3 space-y-1">
+                <li>രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ നാല് കോണുകൾ ഉണ്ടാകുന്നു.</li>
+                <li><b>സമീപകോണുകൾ (Adjacent angles)</b>: അടുത്തടുത്തുള്ള കോൺ ജോടികൾ - തുക 180°.</li>
+                <li><b>എതിർകോണുകൾ (Opposite angles)</b>: നേരെ എതിരെയുള്ള കോൺ ജോടികൾ - അളവ് തുല്യം.</li>
+            </ul>
+        </div>
+
+        <div class="content-card">
+            <h3 class="text-xl font-bold text-purple-700 mb-2">📏 സമാന്തരവരകളും സാമാന്തരികവും</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>ഒരേ അകലം പാലിച്ച്, ഒരിക്കലും കൂട്ടിമുട്ടാത്ത വരകൾക്ക് <b>സമാന്തരവരകൾ (Parallel lines)</b> എന്നു പറയുന്നു.</li>
+                <li>നാലുവശങ്ങളുള്ള രൂപത്തിന് <b>ചതുർഭുജം (Quadrilateral)</b> എന്നു പറയുന്നു.</li>
+                <li>ഓരോ ജോടി എതിർവശങ്ങളും സമാന്തരമായ ചതുർഭുജത്തിന് <b>സാമാന്തരികം (Parallelogram)</b> എന്നു പേര്.</li>
+            </ul>
+            <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 text-sm font-semibold text-purple-900 mt-2">💡 സ്കെയിലിന്റെ രണ്ട് അരികുകൾ സമാന്തരവരകളാണ്.</div>
+        </div>
+    </div>
+
+    <!-- Linear Pair Screen -->
+    <div id="linearPairScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>രേഖീയ ജോടി</h1><div id="lpProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/8</div></div>
+        <div class="content-card text-center">
+            <p class="font-bold text-gray-700 mb-4">രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഒരു കോൺ കൊടുത്തിരിക്കുന്നു. മറ്റേ കോൺ കണ്ടെത്തുക:</p>
+            <svg id="lpSvg" viewBox="0 0 260 160" class="mx-auto mb-4" style="max-width:280px; background:#f0f9ff; border-radius:10px;"></svg>
+            <input type="number" id="lpInput" class="game-input text-xl" placeholder="ഡിഗ്രി (°)">
+            <button class="btn-action w-full py-3" onclick="checkLinearPair()">പരിശോധിക്കുക</button>
+            <p id="lpMsg" class="font-bold mt-3"></p>
+        </div>
+    </div>
+
+    <!-- Vertical Angles Screen -->
+    <div id="vertAngleScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>എതിർകോണുകൾ</h1><div id="vaProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card text-center">
+            <h3 id="vaQuestionText" class="font-bold text-lg mb-6 text-gray-800"></h3>
+            <input type="number" id="vaInput" class="game-input text-xl" placeholder="ഡിഗ്രി (°)">
+            <button class="btn-action w-full py-3" onclick="checkVertAngle()">പരിശോധിക്കുക</button>
+            <p id="vaMsg" class="font-bold mt-3"></p>
+        </div>
+    </div>
+
+    <!-- Parallel Check Screen -->
+    <div id="parallelCheckScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>സമാന്തരമോ അല്ലയോ</h1><div id="pcProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card text-center">
+            <h3 id="pcQuestionText" class="font-bold text-lg mb-6 text-gray-800"></h3>
+            <div class="flex gap-3 justify-center">
+                <button class="quiz-opt flex-1 py-4" onclick="checkParallel(true)">സമാന്തരം ✅</button>
+                <button class="quiz-opt flex-1 py-4" onclick="checkParallel(false)">അല്ല ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parallelogram Screen -->
+    <div id="parallelogramScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>സാമാന്തരികം</h1><div id="pgProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/5</div></div>
+        <div class="content-card min-h-[220px] flex flex-col justify-center">
+            <h3 id="pgQuestionText" class="font-bold text-lg mb-6 text-gray-800 leading-relaxed"></h3>
+            <div id="pgOptions" class="grid grid-cols-1 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- Game Engine Screen -->
+    <div id="gameEngineScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1 id="geTitle">ഗെയിം</h1><div id="geProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/6</div></div>
+        <div class="content-card min-h-[280px] flex flex-col justify-center">
+            <div id="geQuestionArea" class="text-center">
+                <h3 id="geQuestionText" class="font-bold text-xl mb-6 text-gray-800 leading-relaxed"></h3>
+                <div id="geTFArea" class="hidden flex gap-3 justify-center mb-2">
+                    <button class="quiz-opt flex-1 py-4" onclick="geAnswerTF(true)">ശരി ✅</button>
+                    <button class="quiz-opt flex-1 py-4" onclick="geAnswerTF(false)">തെറ്റ് ❌</button>
+                </div>
+                <div id="geMCQArea" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="geInputArea" class="hidden">
+                    <input type="text" id="geInput" class="game-input text-xl" placeholder="ഉത്തരം ടൈപ്പ് ചെയ്യുക">
+                    <button class="btn-action w-full py-3" onclick="geAnswerInput()">സമർപ്പിക്കുക</button>
+                </div>
+            </div>
+            <div id="geResultArea" style="display:none;" class="text-center py-4">
+                <div class="text-6xl mb-4">🎮</div>
+                <h2 class="text-2xl font-bold text-emerald-600 mb-3">പൂർത്തിയായി!</h2>
+                <p class="text-xl font-bold mb-6 text-gray-700">സ്കോർ: <span id="geFinalScore" class="text-3xl text-blue-600 mx-2">0</span> / <span id="geFinalTotal">0</span></p>
+                <button class="btn-action w-full py-3 text-lg" onclick="startGame(geKey)">വീണ്ടും കളിക്കാം 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Memory Game Screen -->
+    <div id="memoryGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മെമ്മറി മാച്ച്</h1></div>
+        <div class="content-card text-center">
+            <p class="font-bold text-gray-700 mb-4">കാർഡുകൾ മറിച്ച് ജോടികൾ കണ്ടെത്തുക!</p>
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div class="flex justify-between items-center mt-4">
+                <p id="memoryMoves" class="font-bold text-emerald-600 text-lg">നീക്കങ്ങൾ: 0</p>
+                <button class="btn-action" onclick="initMemory()">വീണ്ടും 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sequence Order Screen -->
+    <div id="seqGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>ക്രമം ശരിയാക്കൽ</h1></div>
+        <div class="content-card">
+            <p id="seqPrompt" class="font-bold text-gray-700 mb-4 text-center"></p>
+            <div id="seqSteps"></div>
+            <p id="seqMsg" class="text-center font-bold mt-3 text-emerald-700"></p>
+            <button class="btn-action w-full mt-4" onclick="initSeq()">വീണ്ടും ശ്രമിക്കുക 🔄</button>
+        </div>
+    </div>
+
+    <!-- Sort It Out Screen -->
+    <div id="sortGameScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>തരംതിരിക്കൽ</h1></div>
+        <div class="content-card">
+            <p id="sortPrompt" class="font-bold text-gray-700 mb-4 text-center"></p>
+            <div id="sortList" class="space-y-2"></div>
+            <p id="sortScoreMsg" class="text-center font-bold mt-3"></p>
+            <button class="btn-action w-full mt-4" onclick="initSort()">വീണ്ടും ശ്രമിക്കുക 🔄</button>
+        </div>
+    </div>
+
+    <!-- Match Screen -->
+    <div id="matchScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>ജോടി ചേർക്കൽ</h1></div>
+        <div class="content-card">
+            <p class="text-center mb-6 font-bold text-gray-700 text-lg">പദവും അർത്ഥവും ജോടിയാക്കുക</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-3" id="match-left">
+                    <div class="match-item" data-id="adj" onclick="selectMatchItem('left', this)">സമീപകോണുകൾ</div>
+                    <div class="match-item" data-id="opp" onclick="selectMatchItem('left', this)">എതിർകോണുകൾ</div>
+                    <div class="match-item" data-id="par" onclick="selectMatchItem('left', this)">സമാന്തരവരകൾ</div>
+                    <div class="match-item" data-id="quad" onclick="selectMatchItem('left', this)">ചതുർഭുജം</div>
+                    <div class="match-item" data-id="pgram" onclick="selectMatchItem('left', this)">സാമാന്തരികം</div>
+                </div>
+                <div class="flex flex-col gap-3" id="match-right">
+                    <div class="match-item" data-id="quad" onclick="selectMatchItem('right', this)">നാല് വശങ്ങളുള്ള രൂപം</div>
+                    <div class="match-item" data-id="par" onclick="selectMatchItem('right', this)">ഒരിക്കലും കൂട്ടിമുട്ടാത്ത വരകൾ</div>
+                    <div class="match-item" data-id="pgram" onclick="selectMatchItem('right', this)">എതിർവശങ്ങൾ സമാന്തരമായ ചതുർഭുജം</div>
+                    <div class="match-item" data-id="adj" onclick="selectMatchItem('right', this)">തുക 180° ആയ കോൺ ജോടി</div>
+                    <div class="match-item" data-id="opp" onclick="selectMatchItem('right', this)">തുല്യ അളവുള്ള കോൺ ജോടി</div>
+                </div>
+            </div>
+            <button class="btn-action w-full mt-6 py-3" onclick="resetMatch()">വീണ്ടും തുടങ്ങുക 🔄</button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മെഗാ ക്വിസ്</h1><div id="quizProgress" class="font-bold bg-white text-emerald-700 px-3 py-1 rounded-lg">1/10</div></div>
+        <div class="content-card min-h-[300px] flex flex-col justify-center">
+            <div id="quizQuestionArea">
+                <h3 id="questionText" class="font-bold text-xl mb-8 text-gray-800 leading-relaxed">ചോദ്യം വരുന്നു...</h3>
+                <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div id="quizResultArea" style="display:none;" class="text-center py-4">
+                <div class="text-7xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-emerald-600 mb-3">ക്വിസ് പൂർത്തിയായി!</h2>
+                <p class="text-xl font-bold mb-8 text-gray-700">നിങ്ങളുടെ സ്കോർ: <span id="finalScore" class="text-4xl text-blue-600 mx-2">0</span> / 10</p>
+                <button class="btn-action w-full py-4 text-xl" onclick="initQuiz()">വീണ്ടും കളിക്കാം 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Question Paper -->
+    <div id="modelQPScreen" class="screen">
+        <div class="header"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>മോഡൽ ചോദ്യപേപ്പർ</h1></div>
+        <div class="content-card">
+            <div class="text-center mb-5 border-b-2 border-gray-300 pb-2">
+                <h2 class="text-2xl font-bold text-emerald-800">മോഡൽ ചോദ്യപേപ്പർ - ഗണിതം</h2>
+                <p class="font-bold text-gray-500">ക്ലാസ്സ് 6 | പാഠം 9: വരകളും കോണുകളും | സമയം: 45 മിനിറ്റ്</p>
+            </div>
+            <ol class="list-decimal ml-5 space-y-3 text-gray-800 text-[15px]">
+                <li>രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന രണ്ട് കോണുകളുടെ തുക എത്ര?</li>
+                <li>ഒരു കോൺ 60° ആണെങ്കിൽ, രേഖീയ ജോടിയിലെ മറ്റേ കോൺ എത്ര?</li>
+                <li>രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഉണ്ടാകുന്ന നാല് കോണുകളിൽ എതിർകോണുകൾ എങ്ങനെയാണ്?</li>
+                <li>സമീപകോണുകൾ (Adjacent angles) എന്നാൽ എന്താണ്?</li>
+                <li>സമാന്തരവരകൾ (Parallel lines) എന്നാൽ എന്താണ്? നിർവചിക്കുക.</li>
+                <li>ചതുർഭുജം എന്നാൽ എന്താണ്?</li>
+                <li>സാമാന്തരികം (Parallelogram) എന്നാൽ എന്താണ്?</li>
+                <li>രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഉണ്ടാകുന്ന നാല് കോണുകളിൽ രണ്ടെണ്ണത്തിന്റെ തുക 100° ആണ്. നാലുകോണുകളും കണക്കാക്കുക.</li>
+                <li>രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഉണ്ടാകുന്ന കോണുകളിൽ ഒരു കോൺ, മറ്റേ കോണിന്റെ രണ്ട് മടങ്ങാണ്. കോണുകളുടെ അളവെന്താണ്?</li>
+                <li>മുറിച്ചുകടക്കുന്ന വരകൾ ലംബമാണെങ്കിൽ, ഉണ്ടാകുന്ന എല്ലാ കോണുകളും എത്രയാണ്?</li>
+            </ol>
+            <button class="btn-action w-full mt-8 py-3 text-lg" onclick="document.getElementById('modelAnswers').classList.toggle('hidden')">ഉത്തരങ്ങൾ കാണുക 👁️</button>
+            <div id="modelAnswers" class="mt-6 p-5 bg-green-50 rounded-xl hidden border-2 border-green-200 text-green-900 text-sm">
+                <h4 class="font-bold mb-3 text-xl border-b border-green-300 pb-2">ഉത്തരങ്ങൾ:</h4>
+                <ol class="list-decimal ml-5 space-y-1.5">
+                    <li>180°</li>
+                    <li>120°</li>
+                    <li>അളവ് തുല്യമായിരിക്കും</li>
+                    <li>അടുത്തടുത്തുള്ള, തുക 180° ആയ കോൺ ജോടികൾ</li>
+                    <li>ഒരേ അകലം പാലിച്ച്, ഒരിക്കലും കൂട്ടിമുട്ടാത്ത വരകൾ</li>
+                    <li>നാല് വശങ്ങളുള്ള ജ്യാമിതീയ രൂപം</li>
+                    <li>ഓരോ ജോടി എതിർവശങ്ങളും സമാന്തരമായ ചതുർഭുജം</li>
+                    <li>50°, 50°, 130°, 130°</li>
+                    <li>60°, 120°</li>
+                    <li>90°</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unit Test -->
+    <div id="unitTestScreen" class="screen">
+        <div class="header no-print"><button class="back-btn" onclick="showScreen('homeScreen')">⬅</button><h1>യൂണിറ്റ് ടെസ്റ്റ്</h1></div>
+        <div class="flex gap-3 mb-6 no-print px-4">
+            <button class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold border border-blue-300 shadow-sm hover:bg-blue-200 transition" onclick="window.print()">🖨️ പ്രിന്റ്</button>
+            <button class="flex-1 bg-red-100 text-red-700 py-3 rounded-xl font-bold border border-red-300 shadow-sm hover:bg-red-200 transition" onclick="downloadPDF()">⬇️ PDF ഡൗൺലോഡ്</button>
+        </div>
+        <div class="content-card mx-4 bg-white" id="printableQP" style="padding: 20px; font-size:12.5px; line-height:1.5;">
+            <div class="text-center mb-4 border-b-2 border-black pb-2">
+                <h2 class="text-xl font-bold uppercase tracking-wide">യൂണിറ്റ് ടെസ്റ്റ്</h2>
+                <h3 class="font-bold mt-1 text-base">ഗണിതം - ക്ലാസ് 6 | പാഠം 9: വരകളും കോണുകളും</h3>
+                <p class="text-[11px] text-gray-600 mt-1">സമയം: 45 മിനിറ്റ് | ആകെ: 40 സ്കോർ</p>
+            </div>
+            <ol class="list-decimal ml-5 space-y-3">
+                <li>ഒരു കോൺ 75° ആണെങ്കിൽ, രേഖീയ ജോടിയിലെ മറ്റേ കോൺ എത്ര? <span class="text-gray-500">(4)</span></li>
+                <li>രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഉണ്ടാകുന്ന നാല് കോണുകളിൽ ഒരു കോൺ, മറ്റേ കോണിന്റെ പകുതിയാണ്. നാലുകോണുകളും കണക്കാക്കുക. <span class="text-gray-500">(4)</span></li>
+                <li>എതിർകോണുകളും സമീപകോണുകളും തമ്മിലുള്ള വ്യത്യാസം എന്താണ്? <span class="text-gray-500">(4)</span></li>
+                <li>സമാന്തരവരകൾ വരയ്ക്കാൻ ഏത് ഉപകരണങ്ങൾ ഉപയോഗിക്കാം? <span class="text-gray-500">(4)</span></li>
+                <li>ഏതെല്ലാം ചതുർഭുജങ്ങളാണ് സാമാന്തരികങ്ങൾ? ഉദാഹരണം നൽകുക. <span class="text-gray-500">(4)</span></li>
+                <li>ഒരു കോൺ 40° ആണെങ്കിൽ, അതിന്റെ എതിർകോൺ എത്ര? <span class="text-gray-500">(4)</span></li>
+                <li>ഒരു കോൺ 55° ആണെങ്കിൽ, അതിന്റെ സമീപകോൺ എത്ര? <span class="text-gray-500">(4)</span></li>
+                <li>ഒരു ബിന്ദുവിലൂടെ കടന്നുപോകുന്ന രണ്ട് വരകൾ ലംബമാണെങ്കിൽ, ഉണ്ടാകുന്ന കോണുകൾ എത്ര ഡിഗ്രി വീതം? <span class="text-gray-500">(4)</span></li>
+                <li>സാമാന്തരികത്തിന്റെ എതിർവശങ്ങൾ തമ്മിലുള്ള ബന്ധം എന്താണ്? <span class="text-gray-500">(4)</span></li>
+                <li>കോൺമാപിനി ഉപയോഗിച്ച് 60° കോൺ ഉള്ള ഒരു സാമാന്തരികം വരയ്ക്കുന്നത് എങ്ങനെയെന്ന് വിശദീകരിക്കുക. <span class="text-gray-500">(4)</span>
+                    <div class="mt-4 border-b border-dashed border-gray-500 w-full"></div>
+                </li>
+            </ol>
+            <div class="mt-6 text-center font-bold text-gray-500">***</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Message</div>
+</div>
+
+<script>
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
+    function showToast(msg, duration=2500, isSuccess=true) { const t = document.getElementById('toast'); t.innerText = msg; t.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), duration); }
+
+    function drawLinePairSVG(id, deg){
+        const cx=130, cy=130, r=110;
+        const rad = deg * Math.PI/180;
+        const x2 = cx + r*Math.cos(rad);
+        const y2 = cy - r*Math.sin(rad);
+        const x3 = cx - r*Math.cos(rad);
+        const y3 = cy + r*Math.sin(rad);
+        document.getElementById(id).innerHTML = `
+          <line x1="${(cx-r).toFixed(1)}" y1="${cy}" x2="${(cx+r).toFixed(1)}" y2="${cy}" stroke="#1e3a8a" stroke-width="3"/>
+          <line x1="${x3.toFixed(1)}" y1="${y3.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="${cx}" cy="${cy}" r="4" fill="#000"/>
+          <text x="${(cx+40).toFixed(1)}" y="${(cy-10).toFixed(1)}" font-size="16" fill="#dc2626" font-weight="bold">${deg}°</text>`;
+    }
+
+    /* LINEAR PAIR TOOL */
+    let lpTarget = 60;
+    const lpAngles = [40,60,70,110,130,150,35,95];
+    let lpIdx=0;
+    function initLinearPair(){ lpIdx=0; document.getElementById('lpMsg').innerText=''; loadLp(); }
+    function loadLp(){
+        document.getElementById('lpProgress').innerText = `${lpIdx+1}/${lpAngles.length}`;
+        lpTarget = lpAngles[lpIdx];
+        drawLinePairSVG('lpSvg', lpTarget);
+        document.getElementById('lpInput').value='';
+    }
+    function checkLinearPair(){
+        const ans = 180 - lpTarget;
+        if (parseInt(document.getElementById('lpInput').value)===ans) { showToast('ശരി! ✅'); }
+        else showToast(`തെറ്റാണ്. ഉത്തരം: ${ans}°`, 2000, false);
+        lpIdx++;
+        setTimeout(()=>{ if (lpIdx<lpAngles.length) loadLp(); else document.getElementById('lpMsg').innerText='എല്ലാ ചോദ്യങ്ങളും പൂർത്തിയായി! 🏆'; }, 1300);
+    }
+    initLinearPair();
+
+    /* VERTICAL ANGLES TOOL */
+    const vaData = [
+        { given: 40, ask: 'opp', ans: 40, label:"എതിർകോൺ" },
+        { given: 70, ask: 'adj', ans: 110, label:"സമീപകോൺ" },
+        { given: 55, ask: 'opp', ans: 55, label:"എതിർകോൺ" },
+        { given: 125, ask: 'adj', ans: 55, label:"സമീപകോൺ" },
+        { given: 90, ask: 'opp', ans: 90, label:"എതിർകോൺ" },
+        { given: 33, ask: 'adj', ans: 147, label:"സമീപകോൺ" }
+    ];
+    let vaIdx=0;
+    function initVertAngle(){ vaIdx=0; document.getElementById('vaMsg').innerText=''; loadVa(); }
+    function loadVa(){
+        document.getElementById('vaProgress').innerText = `${vaIdx+1}/${vaData.length}`;
+        const d = vaData[vaIdx];
+        document.getElementById('vaQuestionText').innerText = `രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഒരു കോൺ ${d.given}° ആണ്. അതിന്റെ ${d.label} എത്ര?`;
+        document.getElementById('vaInput').value='';
+    }
+    function checkVertAngle(){
+        const d = vaData[vaIdx];
+        if (parseInt(document.getElementById('vaInput').value)===d.ans) { showToast('ശരി! ✅'); }
+        else showToast(`തെറ്റാണ്. ഉത്തരം: ${d.ans}°`, 2000, false);
+        vaIdx++;
+        setTimeout(()=>{ if (vaIdx<vaData.length) loadVa(); else document.getElementById('vaMsg').innerText='എല്ലാ ചോദ്യങ്ങളും പൂർത്തിയായി! 🏆'; }, 1300);
+    }
+    initVertAngle();
+
+    /* PARALLEL CHECK TOOL */
+    const pcData = [
+        { q: "രണ്ട് വരകൾ ഒരേ അകലം എപ്പോഴും പാലിക്കുന്നു. അവ സമാന്തരമാണോ?", ans: true },
+        { q: "രണ്ട് വരകൾ നീട്ടിയാൽ ഒരു ബിന്ദുവിൽ കൂട്ടിമുട്ടും. അവ സമാന്തരമാണോ?", ans: false },
+        { q: "സ്കെയിലിന്റെ രണ്ട് അരികുകൾ സമാന്തരമാണോ?", ans: true },
+        { q: "ഒരു കോണിന്റെ രണ്ട് വശങ്ങൾ സമാന്തരമാണോ?", ans: false },
+        { q: "ഒരു ചതുരത്തിന്റെ എതിർവശങ്ങൾ സമാന്തരമാണോ?", ans: true },
+        { q: "ഒരു ത്രികോണത്തിന്റെ എല്ലാ വശങ്ങളും സമാന്തരമാണോ?", ans: false }
+    ];
+    let pcIdx=0;
+    function initParallelCheck(){ pcIdx=0; loadPc(); }
+    function loadPc(){
+        document.getElementById('pcProgress').innerText = `${pcIdx+1}/${pcData.length}`;
+        document.getElementById('pcQuestionText').innerText = pcData[pcIdx].q;
+    }
+    function checkParallel(guess){
+        const ans = pcData[pcIdx].ans;
+        if (guess===ans) showToast('ശരി! ✅',900); else showToast('തെറ്റ്!',900,false);
+        pcIdx++;
+        setTimeout(()=>{ if (pcIdx<pcData.length) loadPc(); else document.getElementById('pcQuestionText').innerText='എല്ലാ ചോദ്യങ്ങളും പൂർത്തിയായി! 🏆'; }, 1300);
+    }
+    initParallelCheck();
+
+    /* PARALLELOGRAM MCQ TOOL */
+    const pgData = [
+        { q: "സാമാന്തരികത്തിന് എത്ര ജോടി സമാന്തര വശങ്ങളുണ്ട്?", options: ["ഒന്ന്","രണ്ട്","മൂന്ന്","നാല്"], ans: 1 },
+        { q: "സാമാന്തരികത്തിന് എത്ര വശങ്ങളുണ്ട്?", options: ["3","4","5","6"], ans: 1 },
+        { q: "ചതുരവും സമചതുരവും ഏത് വിഭാഗത്തിൽപ്പെടും?", options: ["ത്രികോണം","സാമാന്തരികം","വൃത്തം","ഷഡ്ഭുജം"], ans: 1 },
+        { q: "ഒരു ത്രികോണത്തിന് സാമാന്തരികം ആകാൻ കഴിയുമോ?", options: ["ആകാം","ആകില്ല (വശങ്ങൾ 3 ആയതിനാൽ)","ചിലപ്പോൾ ആകാം","പറയാൻ കഴിയില്ല"], ans: 1 },
+        { q: "സാമാന്തരികത്തിന്റെ ഒരു കോൺ 90° ആയാൽ അത് എന്താകും?", options: ["ത്രികോണം","ചതുരം (അല്ലെങ്കിൽ സമചതുരം)","വൃത്തം","ഷഡ്ഭുജം"], ans: 1 }
+    ];
+    let pgIdx=0;
+    function initParallelogram(){ pgIdx=0; loadPg(); }
+    function loadPg(){
+        document.getElementById('pgProgress').innerText = `${pgIdx+1}/${pgData.length}`;
+        const d = pgData[pgIdx];
+        document.getElementById('pgQuestionText').innerText = d.q;
+        const og = document.getElementById('pgOptions'); og.innerHTML='';
+        d.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-3 text-base border-2'; btn.innerText=opt; btn.onclick=()=>checkPg(i,btn); og.appendChild(btn); });
+    }
+    function checkPg(i,btn){
+        const cIdx = pgData[pgIdx].ans; const btns = document.querySelectorAll('#pgOptions .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (i===cIdx) { btn.classList.add('bg-green-100','border-green-500'); showToast('ശരി! ✅',900); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('തെറ്റ്!',900,false); }
+        pgIdx++;
+        setTimeout(()=>{ if (pgIdx<pgData.length) loadPg(); else { document.getElementById('pgQuestionText').innerText='എല്ലാ ചോദ്യങ്ങളും പൂർത്തിയായി! 🏆'; document.getElementById('pgOptions').innerHTML=''; } }, 1300);
+    }
+    initParallelogram();
+
+    /* GAMES ZONE DATA */
+    const GAMES = {
+        tf: { title: "ശരിയോ തെറ്റോ ബ്ലിറ്റ്സ്", type: 'tf', data: [
+            { q: "രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന രണ്ട് കോണുകളുടെ തുക 180° ആണ്.", ans: true },
+            { q: "എതിർകോണുകൾ എപ്പോഴും തുല്യമാണ്.", ans: true },
+            { q: "സമീപകോണുകളുടെ തുക 90° ആണ്.", ans: false },
+            { q: "സമാന്തരവരകൾ ഒരിക്കലും കൂട്ടിമുട്ടില്ല.", ans: true },
+            { q: "എല്ലാ ചതുർഭുജങ്ങളും സാമാന്തരികങ്ങളാണ്.", ans: false },
+            { q: "സാമാന്തരികത്തിന്റെ എതിർവശങ്ങൾ സമാന്തരമാണ്.", ans: true },
+            { q: "മുറിച്ചുകടക്കുന്ന വരകൾ ലംബമാണെങ്കിൽ എല്ലാ കോണുകളും 90° ആണ്.", ans: true },
+            { q: "ഒരു ചതുർഭുജത്തിന് 5 വശങ്ങളുണ്ട്.", ans: false }
+        ]},
+        mcq: { title: "സ്പീഡ് MCQ റൗണ്ട്", type: 'mcq', data: [
+            { q: "രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന കോണുകളുടെ തുക:", options: ["90°","180°","270°","360°"], ans: 1 },
+            { q: "ഒരു കോൺ 60° ആണെങ്കിൽ, രേഖീയ ജോടിയിലെ മറ്റേ കോൺ:", options: ["60°","90°","120°","150°"], ans: 2 },
+            { q: "എതിർകോണുകൾ:", options: ["വ്യത്യസ്തമാണ്","തുല്യമാണ്","തുക 90°","തുക 180°"], ans: 1 },
+            { q: "ചതുർഭുജത്തിന് എത്ര വശങ്ങൾ?", options: ["3","4","5","6"], ans: 1 },
+            { q: "സാമാന്തരികത്തിന്റെ എതിർവശങ്ങൾ:", options: ["ലംബമാണ്","സമാന്തരമാണ്","ചരിഞ്ഞതാണ്","കൂട്ടിമുട്ടും"], ans: 1 },
+            { q: "സമീപകോണുകളുടെ തുക:", options: ["90°","120°","180°","360°"], ans: 2 }
+        ]},
+        num: { title: "നമ്പർ റഷ്", type: 'text', data: [
+            { q: "180 − 70 = ? (രേഖീയ ജോടി)", ans: ["110"] },
+            { q: "180 − 45 = ? (രേഖീയ ജോടി)", ans: ["135"] },
+            { q: "ഒരു കോൺ 35° ആണെങ്കിൽ എതിർകോൺ എത്ര?", ans: ["35"] },
+            { q: "180 − 100 = ? (രേഖീയ ജോടി)", ans: ["80"] },
+            { q: "ഒരു കോൺ 90° ആണെങ്കിൽ എതിർകോൺ എത്ര?", ans: ["90"] },
+            { q: "180 − 25 = ? (രേഖീയ ജോടി)", ans: ["155"] }
+        ]},
+        fib: { title: "ശൂന്യത പൂരിപ്പിക്കൽ", type: 'text', data: [
+            { q: "രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന കോണുകളുടെ തുക _____ ° ആണ്.", ans: ["180"] },
+            { q: "എതിർകോണുകൾ എപ്പോഴും _____ ആണ്.", ans: ["തുല്യം"] },
+            { q: "സമീപകോണുകളുടെ തുക _____ ° ആണ്.", ans: ["180"] },
+            { q: "ഒരിക്കലും കൂട്ടിമുട്ടാത്ത വരകളെ _____ വരകൾ എന്നു പറയുന്നു.", ans: ["സമാന്തര","parallel"] },
+            { q: "എതിർവശങ്ങൾ സമാന്തരമായ ചതുർഭുജത്തിന് _____ എന്നു പറയുന്നു.", ans: ["സാമാന്തരികം","parallelogram"] },
+            { q: "നാല് വശങ്ങളുള്ള രൂപത്തിന് _____ എന്നു പറയുന്നു.", ans: ["ചതുർഭുജം","quadrilateral"] }
+        ]},
+        rapid: { title: "റാപ്പിഡ് ഫയർ റൗണ്ട്", type: 'mcq', data: [
+            { q: "180 − 130 = ?", options: ["40°","50°","60°","70°"], ans: 1 },
+            { q: "180 − 90 = ?", options: ["80°","90°","100°","110°"], ans: 1 },
+            { q: "ഒരു കോൺ 47° ആണെങ്കിൽ എതിർകോൺ:", options: ["43°","47°","53°","57°"], ans: 1 },
+            { q: "180 − 15 = ?", options: ["155°","165°","175°","145°"], ans: 1 },
+            { q: "ഒരു കോൺ 100° ആണെങ്കിൽ എതിർകോൺ:", options: ["80°","100°","90°","110°"], ans: 1 },
+            { q: "180 − 178 = ?", options: ["1°","2°","3°","4°"], ans: 1 }
+        ]},
+        est: { title: "കോൺ അനുമാന മത്സരം", type: 'mcq', data: [
+            { q: "രണ്ട് വരകൾ 45° ചരിവിൽ കൂട്ടിമുട്ടിയാൽ, മറ്റേ കോൺ ഏകദേശം?", options: ["45°","90°","135°","180°"], ans: 2 },
+            { q: "രണ്ട് വരകൾ ഏകദേശം ലംബമായി കൂട്ടിമുട്ടിയാൽ, ഇരു കോണുകളും ഏകദേശം?", options: ["45° വീതം","90° വീതം","135° വീതം","180° വീതം"], ans: 1 },
+            { q: "'X' ആകൃതിയിൽ കാണുന്ന കോണുകൾ ഏത് തരമാണ്?", options: ["രേഖീയ ജോടി മാത്രം","സമീപവും എതിരും","ഒന്നും അല്ല","സമാന്തരം"], ans: 1 },
+            { q: "ഒരു പുസ്തകത്തിന്റെ കോണുകൾ ഏകദേശം എത്ര ഡിഗ്രി?", options: ["45°","90°","135°","180°"], ans: 1 },
+            { q: "ഒരു 'V' ആകൃതി ഏകദേശം എത്ര ഡിഗ്രി കോൺ കാണിക്കുന്നു?", options: ["10°-30°","90°","180°","270°"], ans: 0 }
+        ]},
+        boss: { title: "അന്തിമ വെല്ലുവിളി", type: 'mcq', data: [
+            { q: "രണ്ട് വരകൾ മുറിച്ചു കടക്കുമ്പോൾ ഉണ്ടാകുന്ന നാല് കോണുകളിൽ രണ്ടെണ്ണത്തിന്റെ തുക 100° ആണ്. വലിയ കോൺ:", options: ["130°","140°","120°","110°"], ans: 0 },
+            { q: "ഒരു കോൺ മറ്റേ കോണിന്റെ 2 മടങ്ങാണ് (രേഖീയ ജോടി). ചെറിയ കോൺ:", options: ["60°","70°","50°","80°"], ans: 0 },
+            { q: "ഒരു കോൺ മറ്റേ കോണിന്റെ പകുതിയാണ് (മുറിച്ചുകടക്കൽ). ചെറിയ കോൺ:", options: ["60°","70°","50°","80°"], ans: 0 },
+            { q: "സാമാന്തരികത്തിന്റെ ഒരു കോൺ 70° ആയാൽ, എതിർകോൺ:", options: ["70°","110°","90°","130°"], ans: 0 },
+            { q: "സാമാന്തരികത്തിന്റെ ഒരു കോൺ 70° ആയാൽ, സമീപകോൺ:", options: ["70°","110°","90°","130°"], ans: 1 },
+            { q: "മൂന്ന് വരകൾ ഒരു ബിന്ദുവിലൂടെ കടന്നുപോയാൽ, ഉണ്ടാകുന്ന കോണുകളുടെ എണ്ണം:", options: ["6","4","8","3"], ans: 0 }
+        ]}
+    };
+    const MEMORY_PAIRS = [
+        {id:1,val:'സമീപകോൺ'},{id:1,val:'തുക 180°'},
+        {id:2,val:'എതിർകോൺ'},{id:2,val:'തുല്യം'},
+        {id:3,val:'സമാന്തരവരകൾ'},{id:3,val:'Parallel'},
+        {id:4,val:'ചതുർഭുജം'},{id:4,val:'4 വശങ്ങൾ'},
+        {id:5,val:'സാമാന്തരികം'},{id:5,val:'Parallelogram'},
+        {id:6,val:'രേഖീയ ജോടി'},{id:6,val:'180°'}
+    ];
+    const SEQ_PROMPT = "രണ്ട് വരകൾ മുറിച്ചുകടക്കുമ്പോൾ ഒരു കോൺ അറിഞ്ഞാൽ മറ്റെല്ലാ കോണുകളും കണ്ടെത്താനുള്ള ഘട്ടങ്ങൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക:";
+    const SEQ_STEPS = [
+        "കൊടുത്ത കോൺ അടയാളപ്പെടുത്തുക",
+        "അതിന്റെ സമീപകോൺ = 180° − കൊടുത്ത കോൺ എന്ന് കണ്ടെത്തുക",
+        "കൊടുത്ത കോണിന്റെ എതിർകോൺ = കൊടുത്ത കോൺ തന്നെ എന്ന് എഴുതുക",
+        "സമീപകോണിന്റെ എതിർകോണും അതേ അളവ് എന്ന് എഴുതുക"
+    ];
+    const SORT_PROMPT = "ഓരോ കോൺ ജോടിയും ഏത് വിഭാഗത്തിലാണെന്ന് തരംതിരിക്കുക:";
+    const SORT_LABELS = ["സമീപകോൺ (തുക 180°)", "എതിർകോൺ (തുല്യം)"];
+    const SORT_ITEMS = [
+        { text: "50°, 130°", bucket: 'A' },
+        { text: "40°, 40°", bucket: 'B' },
+        { text: "70°, 110°", bucket: 'A' },
+        { text: "90°, 90°", bucket: 'B' },
+        { text: "25°, 155°", bucket: 'A' },
+        { text: "65°, 65°", bucket: 'B' }
+    ];
+
+    /* ========================= GENERIC GAME ENGINE ========================= */
+    let geKey=null, geIdx=0, geScore=0;
+    function startGame(key){
+        geKey=key; geIdx=0; geScore=0;
+        document.getElementById('geTitle').innerText = GAMES[key].title;
+        document.getElementById('geResultArea').style.display='none';
+        document.getElementById('geQuestionArea').style.display='block';
+        showScreen('gameEngineScreen');
+        geLoad();
+    }
+    function geLoad(){
+        const g = GAMES[geKey]; const item = g.data[geIdx];
+        document.getElementById('geProgress').innerText = `${geIdx+1}/${g.data.length}`;
+        document.getElementById('geQuestionText').innerText = item.q;
+        document.getElementById('geTFArea').classList.add('hidden');
+        document.getElementById('geMCQArea').classList.add('hidden');
+        document.getElementById('geInputArea').classList.add('hidden');
+        if (g.type==='tf'){
+            document.getElementById('geTFArea').classList.remove('hidden');
+            document.querySelectorAll('#geTFArea .quiz-opt').forEach(b=>{b.disabled=false; b.className='quiz-opt flex-1 py-4';});
+        } else if (g.type==='mcq'){
+            const area=document.getElementById('geMCQArea'); area.classList.remove('hidden'); area.innerHTML='';
+            item.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-4 text-lg border-2'; btn.innerText=opt; btn.onclick=()=>geAnswerMCQ(i,btn); area.appendChild(btn); });
+        } else {
+            document.getElementById('geInputArea').classList.remove('hidden'); document.getElementById('geInput').value='';
+        }
+    }
+    function geNext(){
+        geIdx++;
+        const g=GAMES[geKey];
+        setTimeout(()=>{ if (geIdx<g.data.length) geLoad(); else { document.getElementById('geQuestionArea').style.display='none'; document.getElementById('geResultArea').style.display='block'; document.getElementById('geFinalScore').innerText=geScore; document.getElementById('geFinalTotal').innerText=g.data.length; } }, 1300);
+    }
+    function geAnswerTF(guess){
+        const item = GAMES[geKey].data[geIdx];
+        document.querySelectorAll('#geTFArea .quiz-opt').forEach(b=>b.disabled=true);
+        if (guess===item.ans){ showToast('ശരി! ✅',900); geScore++; }
+        else showToast(`തെറ്റ്! ഉത്തരം: ${item.ans?'ശരി':'തെറ്റ്'}`,1300,false);
+        geNext();
+    }
+    function geAnswerMCQ(i,btn){
+        const item = GAMES[geKey].data[geIdx];
+        document.querySelectorAll('#geMCQArea .quiz-opt').forEach(b=>b.disabled=true);
+        if (i===item.ans){ btn.classList.add('bg-green-100','border-green-500'); showToast('ശരി! 🎉',900); geScore++; }
+        else { btn.classList.add('bg-red-100','border-red-500'); document.querySelectorAll('#geMCQArea .quiz-opt')[item.ans].classList.add('bg-green-100','border-green-500'); showToast('തെറ്റ്!',900,false); }
+        geNext();
+    }
+    function geAnswerInput(){
+        const item = GAMES[geKey].data[geIdx];
+        const v = document.getElementById('geInput').value.trim().toLowerCase().replace(/\s/g,'');
+        let ok=false;
+        const answers = Array.isArray(item.ans) ? item.ans : [item.ans];
+        answers.forEach(a=>{ const as=String(a).toLowerCase().replace(/\s/g,''); if (as===v) ok=true; const af=parseFloat(a), vf=parseFloat(v); if(!isNaN(af)&&!isNaN(vf)&&Math.abs(af-vf)<0.01) ok=true; });
+        if (ok){ showToast('ശരി! ✅',900); geScore++; } else showToast(`തെറ്റാണ്. ഉത്തരം: ${answers[0]}`,1600,false);
+        geNext();
+    }
+
+    /* ========================= MEMORY MATCH ========================= */
+    let memFlipped=[], memMatched=0, memMoves=0;
+    function initMemory(){
+        const grid = document.getElementById('memoryGrid'); grid.innerHTML='';
+        memFlipped=[]; memMatched=0; memMoves=0;
+        document.getElementById('memoryMoves').innerText = 'നീക്കങ്ങൾ: 0';
+        let shuffled = [...MEMORY_PAIRS].sort(()=>0.5-Math.random());
+        shuffled.forEach(item=>{ const card=document.createElement('div'); card.className='memory-card text-xs font-bold'; card.dataset.id=item.id; card.innerHTML=`<div class="content">${item.val}</div>`; card.onclick=()=>flipMemCard(card); grid.appendChild(card); });
+    }
+    function flipMemCard(card){
+        if (memFlipped.length<2 && !card.classList.contains('revealed') && !card.classList.contains('matched')) {
+            card.classList.add('revealed'); memFlipped.push(card);
+            if (memFlipped.length===2) { memMoves++; document.getElementById('memoryMoves').innerText = `നീക്കങ്ങൾ: ${memMoves}`; setTimeout(checkMemMatch, 700); }
+        }
+    }
+    function checkMemMatch(){
+        const [c1,c2] = memFlipped;
+        if (c1.dataset.id===c2.dataset.id) { c1.classList.replace('revealed','matched'); c2.classList.replace('revealed','matched'); memMatched+=2; if (memMatched===MEMORY_PAIRS.length) showToast('ഗംഭീരം! കളി പൂർത്തിയായി! 🏆'); }
+        else { c1.classList.remove('revealed'); c2.classList.remove('revealed'); }
+        memFlipped = [];
+    }
+    initMemory();
+
+    /* ========================= SEQUENCE ORDER ========================= */
+    let seqNext=0, seqOrder=[];
+    function initSeq(){
+        seqNext = 0;
+        document.getElementById('seqPrompt').innerText = SEQ_PROMPT;
+        seqOrder = SEQ_STEPS.map((t,i)=>({t,i})).sort(()=>0.5-Math.random());
+        const c = document.getElementById('seqSteps'); c.innerHTML=''; document.getElementById('seqMsg').innerText='';
+        seqOrder.forEach(item=>{ const div=document.createElement('div'); div.className='step-item'; div.innerText=item.t; div.onclick=()=>pickSeq(item.i,div); c.appendChild(div); });
+    }
+    function pickSeq(i, el) {
+        if (i === seqNext) { el.classList.add('correct'); el.onclick=null; seqNext++; if (seqNext===SEQ_STEPS.length){ document.getElementById('seqMsg').innerText='ഗംഭീരം! ശരിയായ ക്രമം! 🏆'; showToast('പൂർത്തിയായി! 🎉'); } }
+        else showToast('ക്രമം തെറ്റാണ്, വീണ്ടും ശ്രമിക്കൂ.', 1500, false);
+    }
+    initSeq();
+
+    /* ========================= SORT IT OUT ========================= */
+    function initSort(){
+        document.getElementById('sortPrompt').innerText = SORT_PROMPT;
+        document.getElementById('sortScoreMsg').innerText = '';
+        const list = document.getElementById('sortList'); list.innerHTML='';
+        SORT_ITEMS.forEach((item,i)=>{
+            const div = document.createElement('div'); div.className='sort-item';
+            div.innerHTML = `<span class="text-left font-semibold text-sm">${item.text}</span>
+                <span class="flex gap-2">
+                <button class="quiz-opt px-3 py-1 text-sm" onclick="checkSort(${i}, 'A', this)">${SORT_LABELS[0]}</button>
+                <button class="quiz-opt px-3 py-1 text-sm" onclick="checkSort(${i}, 'B', this)">${SORT_LABELS[1]}</button>
+                </span>`;
+            list.appendChild(div);
+        });
+    }
+    function checkSort(i, guess, btn){
+        if (guess === SORT_ITEMS[i].bucket) { btn.classList.add('bg-green-100','border-green-500'); showToast('ശരി! ✅',900); }
+        else { btn.classList.add('bg-red-100','border-red-500'); showToast('തെറ്റാണ്!',900,false); }
+        btn.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);
+    }
+    initSort();
+
+    /* ========================= CROSS MATCH ========================= */
+    let selL=null, selR=null;
+    function selectMatchItem(side, el) {
+        if (el.classList.contains('matched')) return;
+        document.querySelectorAll(`#match-${side} .match-item:not(.matched)`).forEach(i=>i.classList.remove('selected'));
+        el.classList.add('selected');
+        if (side==='left') selL=el; else selR=el;
+        if (selL && selR) {
+            if (selL.dataset.id===selR.dataset.id) { selL.className='match-item matched'; selR.className='match-item matched'; showToast('ശരി! ✅',1000); }
+            else { showToast('തെറ്റാണ്!',1000,false); selL.classList.remove('selected'); selR.classList.remove('selected'); }
+            selL=null; selR=null;
+        }
+    }
+    function resetMatch() { document.querySelectorAll('.match-item').forEach(el=>el.className='match-item'); selL=null; selR=null; }
+
+    /* ========================= MEGA QUIZ ========================= */
+    const quizData = [
+        { q: "രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന രണ്ട് കോണുകളുടെ തുക:", options: ["90°","180°","270°","360°"], ans: 1 },
+        { q: "ഒരു കോൺ 60° ആണെങ്കിൽ, മറ്റേ കോൺ:", options: ["60°","90°","120°","150°"], ans: 2 },
+        { q: "എതിർകോണുകൾ:", options: ["വ്യത്യസ്തം","തുല്യം","തുക 90°","തുക 270°"], ans: 1 },
+        { q: "സമീപകോണുകളുടെ തുക:", options: ["90°","120°","180°","270°"], ans: 2 },
+        { q: "ചതുർഭുജത്തിന്റെ വശങ്ങളുടെ എണ്ണം:", options: ["3","4","5","6"], ans: 1 },
+        { q: "സാമാന്തരികത്തിന്റെ എതിർവശങ്ങൾ:", options: ["ലംബം","സമാന്തരം","ചരിവ്","കൂട്ടിമുട്ടും"], ans: 1 },
+        { q: "സമാന്തരവരകൾ:", options: ["കൂട്ടിമുട്ടും","ഒരിക്കലും കൂട്ടിമുട്ടില്ല","ചരിഞ്ഞവയാണ്","ലംബമാണ്"], ans: 1 },
+        { q: "മുറിച്ചുകടക്കുന്ന വരകൾ ലംബമെങ്കിൽ, എല്ലാ കോണുകളും:", options: ["45°","60°","90°","180°"], ans: 2 },
+        { q: "രണ്ട് വരകൾ കൂട്ടിമുട്ടുമ്പോൾ ഉണ്ടാകുന്ന കോൺ ജോടികളെ എന്ത് പറയുന്നു?", options: ["ബഹുഭുജം","രേഖീയ ജോടി","സാമാന്തരികം","വൃത്തം"], ans: 1 },
+        { q: "സാമാന്തരികത്തിന്റെ ഒരു കോൺ 90° ആയാൽ അത്:", options: ["ത്രികോണം","ചതുരം","വൃത്തം","ഷഡ്ഭുജം"], ans: 1 }
+    ];
+    let qIdx=0, qScore=0;
+    function initQuiz() { qIdx=0; qScore=0; document.getElementById('quizResultArea').style.display='none'; document.getElementById('quizQuestionArea').style.display='block'; loadQuestion(); }
+    function loadQuestion() {
+        document.getElementById('quizProgress').innerText = `ചോദ്യം ${qIdx+1} / ${quizData.length}`;
+        const qD = quizData[qIdx];
+        document.getElementById('questionText').innerText = `${qIdx+1}. ${qD.q}`;
+        const og = document.getElementById('optionsGrid'); og.innerHTML='';
+        qD.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-opt py-4 text-lg border-2 hover:bg-gray-100 transition'; btn.innerText=opt; btn.onclick=()=>checkQuiz(i,btn); og.appendChild(btn); });
+    }
+    function checkQuiz(sIdx, btn) {
+        const cIdx = quizData[qIdx].ans; const btns = document.querySelectorAll('#optionsGrid .quiz-opt'); btns.forEach(b=>b.disabled=true);
+        if (sIdx===cIdx) { btn.classList.add('bg-green-100','border-green-500'); qScore++; showToast('ശരി! 🎉',800); }
+        else { btn.classList.add('bg-red-100','border-red-500'); btns[cIdx].classList.add('bg-green-100','border-green-500'); showToast('തെറ്റ്!',800,false); }
+        setTimeout(()=>{ qIdx++; if (qIdx<quizData.length) loadQuestion(); else { document.getElementById('quizQuestionArea').style.display='none'; document.getElementById('quizResultArea').style.display='block'; document.getElementById('finalScore').innerText=qScore; document.getElementById('quizProgress').innerText='പൂർത്തിയായി'; } }, 1200);
+    }
+
+    /* PDF Download */
+    function downloadPDF() {
+        const element = document.getElementById('printableQP');
+        html2pdf().set({ margin:15, filename:'Std6_Maths_Lesson9_Test.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(element).save();
+    }
+</script>
+</body>
+</html>
